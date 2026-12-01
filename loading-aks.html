@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprendiendo AKS...</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    background: radial-gradient(circle at 50% 30%, #12306b 0%, #0a1230 60%, #060a1c 100%);
+    color: #e8f0ff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .stars, .stars::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, #fff8, transparent),
+      radial-gradient(2px 2px at 70% 20%, #fff8, transparent),
+      radial-gradient(1px 1px at 40% 80%, #fff8, transparent),
+      radial-gradient(2px 2px at 85% 65%, #fff8, transparent),
+      radial-gradient(1px 1px at 10% 70%, #fff8, transparent);
+    animation: twinkle 4s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .stars::before { animation-delay: -2s; transform: scale(1.4); }
+  @keyframes twinkle { from { opacity: .3; } to { opacity: 1; } }
+
+  /* Rueda del timón de Kubernetes */
+  .helm {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    animation: spin 6s linear infinite, glow 2s ease-in-out infinite alternate;
+  }
+  .helm svg { width: 100%; height: 100%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 8px #326ce5); }
+    to   { filter: drop-shadow(0 0 24px #5ea0ff); }
+  }
+
+  .orbit {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    border: 2px dashed #326ce566;
+    animation: spin 12s linear infinite reverse;
+  }
+  .orbit i {
+    position: absolute;
+    top: -8px; left: 50%;
+    width: 16px; height: 16px;
+    margin-left: -8px;
+    border-radius: 4px;
+    background: #5ea0ff;
+    box-shadow: 0 0 12px #5ea0ff;
+  }
+  .orbit i:nth-child(2) { top: auto; bottom: -8px; background: #7cf0c9; box-shadow: 0 0 12px #7cf0c9; }
+
+  .stage { position: relative; display: grid; place-items: center; padding: 30px; }
+
+  h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  h1 .dots span { animation: blink 1.4s infinite both; }
+  h1 .dots span:nth-child(2) { animation-delay: .2s; }
+  h1 .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+
+  .bar {
+    width: min(420px, 80vw);
+    height: 14px;
+    border-radius: 999px;
+    background: #ffffff18;
+    overflow: hidden;
+    box-shadow: inset 0 0 6px #0008;
+  }
+  .bar div {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #326ce5, #5ea0ff, #7cf0c9, #5ea0ff, #326ce5);
+    background-size: 200% 100%;
+    animation: shine 1.5s linear infinite;
+    transition: width .4s ease;
+  }
+  @keyframes shine { to { background-position: -200% 0; } }
+
+  .info { text-align: center; display: grid; gap: .6rem; }
+  #percent { font-size: 1.1rem; color: #9ec2ff; font-variant-numeric: tabular-nums; }
+  #step {
+    min-height: 1.5em;
+    color: #b8cdf5;
+    animation: fade 0.5s ease;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .done h1 .dots { display: none; }
+  .done .helm { animation: glow 1s ease-in-out infinite alternate; }
+  .done #step { color: #7cf0c9; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="stage">
+    <div class="orbit"><i></i><i></i></div>
+    <div class="helm">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#5ea0ff" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="50" cy="50" r="30" stroke-width="5"/>
+        <circle cx="50" cy="50" r="9" stroke-width="4" fill="#326ce5"/>
+        <g stroke-width="5">
+          <path d="M50 20V4"/><path d="M50 80v16"/>
+          <path d="M20 50H4"/><path d="M80 50h16"/>
+          <path d="M29 29 17.5 17.5"/><path d="M71 71l11.5 11.5"/>
+          <path d="M71 29l11.5-11.5"/><path d="M29 71 17.5 82.5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="info" id="app">
+    <h1>Aprendiendo AKS<span class="dots"><span>.</span><span>.</span><span>.</span></span></h1>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="percent">0%</div>
+    <div id="step">Iniciando...</div>
+  </div>
+
+<script>
+  const steps = [
+    "Creando el clúster de AKS ☁️",
+    "Configurando node pools 🖥️",
+    "Desplegando tu primer Pod 📦",
+    "Exponiendo servicios con LoadBalancer 🌐",
+    "Escalando con replicas y HPA 📈",
+    "Configurando Ingress y Secrets 🔐",
+    "Monitoreando con Azure Monitor 📊"
+  ];
+  const fill = document.getElementById("fill");
+  const percent = document.getElementById("percent");
+  const step = document.getElementById("step");
+  const app = document.getElementById("app");
+  let value = 0, lastIndex = -1;
+
+  function showStep(text) {
+    step.textContent = text;
+    step.style.animation = "none";
+    void step.offsetWidth;
+    step.style.animation = "";
+  }
+
+  const timer = setInterval(() => {
+    value = Math.min(100, value + Math.random() * 4 + 1);
+    const v = Math.floor(value);
+    fill.style.width = v + "%";
+    percent.textContent = v + "%";
+
+    const index = Math.min(steps.length - 1, Math.floor(v / (100 / steps.length)));
+    if (index !== lastIndex) { lastIndex = index; showStep(steps[index]); }
+
+    if (v >= 100) {
+      clearInterval(timer);
+      document.body.classList.add("done");
+      showStep("¡Listo! Ya sabes lo básico de AKS 🚀");
+      setTimeout(() => { value = 0; lastIndex = -1; document.body.classList.remove("done"); loop(); }, 3500);
+    }
+  }, 150);
+
+  function loop() { location.reload(); }
+</script>
+</body>
+</html>
