@@ -2,7 +2,7 @@ name: Build Docker image
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
   build:
@@ -11,12 +11,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: false
-          tags: hola-mundo:${{ github.sha }}
+      - name: Docker Login
+        run: docker login -u marcoayala -p ${{ secrets.DOCKERHUB_PAT }}
+      - name: Build Docker image
+        run: docker build -t marcoayala/mi-segunda-imagen:${{ github.run_id }} .
+      - name: Push Docker image
+        run: docker push marcoayala/mi-segunda-imagen:${{ github.run_id }}
