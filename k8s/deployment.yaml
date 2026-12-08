@@ -18,6 +18,9 @@ spec:
       containers:
         - name: mi-segunda-imagen
           image: marcoayala/mi-segunda-imagen:47022891131
+          envFrom:
+            - configMapRef:
+                name: mi-segunda-imagen-config
           resources:
             requests:
               cpu: 500m
