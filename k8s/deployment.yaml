@@ -18,5 +18,12 @@ spec:
       containers:
         - name: mi-segunda-imagen
           image: marcoayala/mi-segunda-imagen:47022891131
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
           ports:
             - containerPort: 8000
