@@ -4,7 +4,7 @@ metadata:
   name: mi-segunda-imagen
   namespace: vm-alumno-10
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: mi-segunda-imagen
   ports:
@@ -12,4 +12,3 @@ spec:
       protocol: TCP
       port: 80
       targetPort: 8000
-      nodePort: 30080
