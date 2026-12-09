@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mi-segunda-imagen
+description: Chart para desplegar mi-segunda-imagen
+type: application
+version: 0.1.0
+appVersion: "47022891131"
