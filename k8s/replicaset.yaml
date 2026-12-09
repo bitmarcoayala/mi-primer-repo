@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: ReplicaSet
 metadata:
   name: mi-segunda-imagen
-  namespace: vm-alumno-10
+  namespace: bit-marcoayala-dev
   labels:
     app: mi-segunda-imagen
 spec:

@@ -2,7 +2,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: mi-segunda-imagen
-  namespace: vm-alumno-10
+  namespace: bit-marcoayala-dev
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
