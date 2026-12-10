@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mi-segunda-imagen
-  namespace: vm-alumno-10
+  namespace: bit-marcoayala-dev
   labels:
     app: mi-segunda-imagen
 spec:
@@ -17,6 +17,32 @@ spec:
     spec:
       containers:
         - name: mi-segunda-imagen
-          image: marcoayala/mi-segunda-imagen:latest
+          image: marcoayala/mi-segunda-imagen:47022891131
+          envFrom:
+            - configMapRef:
+                name: mi-segunda-imagen-config
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
           ports:
             - containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /liveness
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3

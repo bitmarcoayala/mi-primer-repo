@@ -3,7 +3,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        texto = "Chao" if self.path.split("?")[0] == "/hola" else "Hola Mundo"
+        path = self.path.split("?")[0]
+        if path == "/liveness":
+            texto = "OK"
+        elif path == "/hola":
+            texto = "Chao"
+        else:
+            texto = "Hola Mundo"
         body = texto.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")

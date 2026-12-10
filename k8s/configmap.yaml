@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mi-segunda-imagen-config
+  namespace: bit-marcoayala-dev
+data:
+  APP_NAME: mi-segunda-imagen
+  APP_ENV: production
