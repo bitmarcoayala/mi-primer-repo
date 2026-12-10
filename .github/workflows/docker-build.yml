@@ -18,13 +18,13 @@ jobs:
       - name: Docker Login
         run: echo "${{ secrets.DOCKERHUB_PAT }}" | docker login -u marcoayala --password-stdin
 
-      # Construye la imagen usando el Dockerfile y etiqueta la imagen con el SHA del commit.
+      # Construye la imagen usando el Dockerfile y etiqueta la imagen con el ID de ejecución.
       - name: Build Docker image
-        run: docker build -t marcoayala/mi-segunda-imagen:${{ github.sha }} .
+        run: docker build -t marcoayala/mi-segunda-imagen:${{ github.run_id }} .
 
       # Publica la imagen recién construida en Docker Hub.
       - name: Push Docker image
-        run: docker push marcoayala/mi-segunda-imagen:${{ github.sha }}
+        run: docker push marcoayala/mi-segunda-imagen:${{ github.run_id }}
 
   # Despliega la imagen únicamente después de que el job de build termine correctamente.
   deploy:
@@ -58,8 +58,8 @@ jobs:
         run: |
           # Crea o actualiza los recursos definidos dentro de la carpeta k8s.
           oc apply -f k8s/
-          # Sustituye la imagen del Deployment por la construida para este commit.
+          # Sustituye la imagen del Deployment por la construida en esta ejecución.
           oc set image deployment/mi-segunda-imagen \
-            mi-segunda-imagen=marcoayala/mi-segunda-imagen:${{ github.sha }}
+            mi-segunda-imagen=marcoayala/mi-segunda-imagen:${{ github.run_id }}
           # Verifica que la nueva versión esté disponible y lista antes de finalizar.
           oc rollout status deployment/mi-segunda-imagen --timeout=5m
