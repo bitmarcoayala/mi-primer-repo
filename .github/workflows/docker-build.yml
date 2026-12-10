@@ -1,37 +1,47 @@
 name: CI/CD OpenShift
 
+# Ejecuta el pipeline cuando se publica un cambio en la rama principal.
 on:
   push:
     branches: [main]
 
 jobs:
+  # Construye la imagen y la publica en Docker Hub.
   build:
     runs-on: ubuntu-latest
     steps:
+      # Descarga el código fuente del repositorio en el runner.
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Autentica el runner en Docker Hub usando el token guardado en GitHub Secrets.
       - name: Docker Login
         run: echo "${{ secrets.DOCKERHUB_PAT }}" | docker login -u marcoayala --password-stdin
 
+      # Construye la imagen usando el Dockerfile y etiqueta la imagen con el SHA del commit.
       - name: Build Docker image
         run: docker build -t marcoayala/mi-segunda-imagen:${{ github.sha }} .
 
+      # Publica la imagen recién construida en Docker Hub.
       - name: Push Docker image
         run: docker push marcoayala/mi-segunda-imagen:${{ github.sha }}
 
+  # Despliega la imagen únicamente después de que el job de build termine correctamente.
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      # Descarga nuevamente el repositorio para acceder a los manifiestos de k8s.
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Instala la herramienta oc que permite administrar OpenShift.
       - name: Install OpenShift CLI
         uses: redhat-actions/openshift-tools-installer@v1
         with:
           oc: latest
 
+      # Inicia sesión en OpenShift con los secrets y selecciona el namespace del proyecto.
       - name: Login to OpenShift
         env:
           OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
@@ -43,9 +53,13 @@ jobs:
             --insecure-skip-tls-verify=true
           oc project "$OPENSHIFT_NAMESPACE"
 
+      # Aplica los manifiestos, actualiza la imagen y espera a que el Deployment finalice.
       - name: Deploy to OpenShift
         run: |
+          # Crea o actualiza los recursos definidos dentro de la carpeta k8s.
           oc apply -f k8s/
+          # Sustituye la imagen del Deployment por la construida para este commit.
           oc set image deployment/mi-segunda-imagen \
             mi-segunda-imagen=marcoayala/mi-segunda-imagen:${{ github.sha }}
+          # Verifica que la nueva versión esté disponible y lista antes de finalizar.
           oc rollout status deployment/mi-segunda-imagen --timeout=5m

@@ -1,3 +1,4 @@
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
@@ -6,6 +7,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path in ("/live", "/liveness"):
             texto = "OK"
+        elif path == "/fecha":
+            texto = datetime.now().astimezone().isoformat(timespec="seconds")
         elif path == "/hola":
             texto = "Chao"
         else:
