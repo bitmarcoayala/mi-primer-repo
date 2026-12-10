@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
-        if path == "/liveness":
+        if path in ("/live", "/liveness"):
             texto = "OK"
         elif path == "/hola":
             texto = "Chao"
