@@ -1,13 +1,13 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: mi-segunda-imagen
+  name: ms-hola-imagen
   namespace: bit-marcoayala-dev
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: mi-segunda-imagen
+    name: ms-hola-imagen
   minReplicas: 1
   maxReplicas: 3
   metrics:

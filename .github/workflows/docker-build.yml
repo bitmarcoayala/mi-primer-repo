@@ -20,11 +20,11 @@ jobs:
 
       # Construye la imagen usando el Dockerfile y etiqueta la imagen con el ID de ejecución.
       - name: Build Docker image
-        run: docker build -t marcoayala/mi-segunda-imagen:${{ github.run_id }} .
+        run: docker build -t marcoayala/ms-hola:${{ github.run_id }} .
 
       # Publica la imagen recién construida en Docker Hub.
       - name: Push Docker image
-        run: docker push marcoayala/mi-segunda-imagen:${{ github.run_id }}
+        run: docker push marcoayala/ms-hola:${{ github.run_id }}
 
   # Despliega la imagen únicamente después de que el job de build termine correctamente.
   deploy:
@@ -59,7 +59,7 @@ jobs:
           # Crea o actualiza los recursos definidos dentro de la carpeta k8s.
           oc apply -f k8s/
           # Sustituye la imagen del Deployment por la construida en esta ejecución.
-          oc set image deployment/mi-segunda-imagen \
-            mi-segunda-imagen=marcoayala/mi-segunda-imagen:${{ github.run_id }}
+          oc set image deployment/ms-hola \
+            ms-hola=marcoayala/ms-hola:${{ github.run_id }}
           # Verifica que la nueva versión esté disponible y lista antes de finalizar.
-          oc rollout status deployment/mi-segunda-imagen --timeout=5m
+          oc rollout status deployment/ms-hola --timeout=5m

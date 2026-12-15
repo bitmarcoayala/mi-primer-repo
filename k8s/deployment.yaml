@@ -1,27 +1,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mi-segunda-imagen
+  name: ms-hola-imagen
   namespace: bit-marcoayala-dev
   labels:
-    app: mi-segunda-imagen
+    app: ms-hola-imagen
     app.kubernetes.io/part-of: proyecto-final
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: mi-segunda-imagen
+      app: ms-hola-imagen
   template:
     metadata:
       labels:
-        app: mi-segunda-imagen
+        app: ms-hola-imagen
     spec:
       containers:
-        - name: mi-segunda-imagen
-          image: marcoayala/mi-segunda-imagen:47022891131
+        - name: ms-hola-imagen
+          image: marcoayala/ms-hola-imagen:47022891131
           envFrom:
             - configMapRef:
-                name: mi-segunda-imagen-config
+                name: ms-hola-imagen-config
           resources:
             requests:
               cpu: 50m
