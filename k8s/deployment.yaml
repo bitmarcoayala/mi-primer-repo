@@ -16,6 +16,8 @@ spec:
       labels:
         app: ms-hola-imagen
     spec:
+      serviceAccountName: ms-hola-imagen
+      automountServiceAccountToken: false
       containers:
         - name: ms-hola-imagen
           image: marcoayala/ms-hola-imagen:47022891131
