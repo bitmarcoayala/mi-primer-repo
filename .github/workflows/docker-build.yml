@@ -3,7 +3,7 @@ name: CI/CD OpenShift
 # Ejecuta el pipeline cuando se publica un cambio en la rama principal.
 on:
   push:
-    branches: [main,develop]
+    branches: [main]
 
 jobs:
   # Construye la imagen y la publica en Docker Hub.
